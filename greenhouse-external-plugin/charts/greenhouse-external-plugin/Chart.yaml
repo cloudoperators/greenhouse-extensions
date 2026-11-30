@@ -6,7 +6,7 @@ name: greenhouse-external-plugin
 description: Hosts a Greenhouse external plugin bundle served as a static JS module
 type: application
 version: 0.1.0
-appVersion: "0.1.0"
+appVersion: "0.3.0"
 maintainers:
   - name: edda
   - name: ArtieReus
