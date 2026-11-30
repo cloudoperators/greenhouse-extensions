@@ -24,6 +24,16 @@ tests:
     - violations: 1
       message: '^\{"owned_by":"none"\} >> test for from_k8s_object\(\)$'
 
+- name: libtest-add-support-labels-owner-label
+  template: rendered/owner-label/gatekeeper-config/templates/constrainttemplate-libtest-add-support-labels.yaml
+  constraint: rendered/owner-label/gatekeeper-config/templates/constraint-libtest-add-support-labels.yaml
+  cases:
+  - name: pod-with-configured-owner-label
+    object: fixtures/libtest-add-support-labels/pod-owner-label.yaml
+    assertions:
+    - violations: 1
+      message: '^\{"owned_by":"my-team"\} >> test for from_k8s_object\(\)$'
+
 - name: libtest-traversal
   template: rendered/gatekeeper-config/templates/constrainttemplate-libtest-traversal.yaml
   constraint: rendered/gatekeeper-config/templates/constraint-libtest-traversal.yaml
