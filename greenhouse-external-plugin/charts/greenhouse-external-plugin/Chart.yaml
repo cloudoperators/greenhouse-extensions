@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: v2
+name: greenhouse-external-plugin
+description: Hosts a Greenhouse external plugin bundle served as a static JS module
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: edda
+  - name: ArtieReus
+  - name: taymoor89
