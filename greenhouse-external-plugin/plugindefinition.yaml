@@ -16,6 +16,9 @@ spec:
     name: greenhouse-external-plugin
     repository: oci://ghcr.io/cloudoperators/greenhouse-extensions/charts
     version: 0.1.0
+  uiApplication:
+    name: External Plugin
+    version: "latest"
   options:
     - name: image.repository
       description: Container image repository for the plugin bundle
