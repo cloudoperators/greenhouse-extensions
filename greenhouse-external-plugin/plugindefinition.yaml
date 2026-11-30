@@ -27,5 +27,5 @@ spec:
       type: string
     - name: image.tag
       description: Container image tag (pin to a specific plugin version)
-      required: true
+      required: false
       type: string
