@@ -18,11 +18,3 @@ service:
   annotations: {}
   type: ClusterIP
   port: 80
-
-owner-info:
-  support-group: containers
-  maintainers:
-    - edda
-    - ArtieReus
-    - taymoor89
-  helm-chart-url: https://github.com/cloudoperators/greenhouse-extensions/tree/main/greenhouse-external-plugin
