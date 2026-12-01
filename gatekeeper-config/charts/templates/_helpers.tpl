@@ -23,7 +23,7 @@ package lib.add_support_labels
 
 # `obj` must be a full Kubernetes object.
 from_k8s_object(obj, msg) := result if {
-	owned_by := object.get(obj, ["metadata", "labels", "greenhouse.sap/owned-by"], "none")
+	owned_by := object.get(obj, ["metadata", "labels", {{ .Values.ownerLabel | quote }}], "none")
 	result := sprintf("{\"owned_by\":%s} >> %s", [json.marshal(owned_by), msg])
 }
 
