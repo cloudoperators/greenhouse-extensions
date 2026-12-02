@@ -70,7 +70,7 @@ spec:
       value: "{{ .Values.auditLogs.cluster }}"
     - name: region
       value: "{{ .Values.auditLogs.region }}"
-{{- if not .Values.auditLogs.logsCollector.kafka.enabled }}
+{{- if $opensearch }}
     - name: index
       value: "{{ .Values.auditLogs.openSearchLogs.index }}"
   envFrom:
