@@ -1,0 +1,17 @@
+{{/*
+SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if .Values.snmpExporter.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "rootstock.fullname" . }}-snmp-config
+  namespace: {{ include "rootstock.namespace" . }}
+  labels:
+    {{- include "rootstock.labels" . | nindent 4 }}
+data:
+  modules.yaml: |
+    {{- toYaml .Values.snmpExporter.config | nindent 4 }}
+{{- end }}
