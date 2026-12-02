@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
 # SPDX-License-Identifier: Apache-2.0
 
 apiVersion: greenhouse.sap/v1alpha1
@@ -41,3 +41,17 @@ spec:
       type: bool
       required: false
       default: false
+    - name: snmpExporter.enabled
+      displayName: Enable SNMP Exporter deployment
+      description: >-
+        Deploy SNMP exporter as a separate deployment for monitoring network
+        devices via SNMP. Exposes port 9116 with /snmp endpoint via its own Service.
+      type: bool
+      required: false
+      default: false
+    - name: snmpExporter.replicaCount
+      displayName: SNMP Exporter replica count
+      description: Number of replicas for the SNMP exporter deployment.
+      type: int
+      required: false
+      default: 1
