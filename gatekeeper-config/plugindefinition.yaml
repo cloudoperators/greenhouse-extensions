@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: gatekeeper-config
 spec:
-  version: 0.4.2
+  version: 0.4.5
   displayName: Gatekeeper Config
   description: |
     Deploys OPA Gatekeeper ConstraintTemplates and Constraints for Kubernetes
@@ -17,8 +17,15 @@ spec:
   helmChart:
     name: gatekeeper-config
     repository: oci://ghcr.io/cloudoperators/greenhouse-extensions/charts
-    version: 0.4.2
+    version: 0.4.5
   options:
+    - name: ownerLabel
+      displayName: Owner label
+      description: Label on Kubernetes objects that names the owning team. Violations on such objects are reported with its value.
+      default: greenhouse.sap/owned-by
+      required: false
+      type: string
+
     - name: policies.highCpuRequests.enabled
       displayName: High CPU requests policy enabled
       description: Enable the high-cpu-requests policy.
