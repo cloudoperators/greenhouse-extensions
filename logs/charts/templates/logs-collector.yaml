@@ -24,9 +24,9 @@ spec:
   - operator: Exists
   podAnnotations:
     kubectl.kubernetes.io/default-container: "otc-container"
-{{- if not .Values.openTelemetry.kafka.enabled }}
+{{- if $opensearch }}
     secret.reloader.stakater.com/reload: "otel-basic-auth"
-{{- else }}
+{{- else if $kafka }}
     secret.reloader.stakater.com/auto: "true"
 {{- end }}
     prometheus.io/scrape: "false"
@@ -57,7 +57,7 @@ spec:
       value: "{{ .Values.openTelemetry.cluster }}"
     - name: region
       value: "{{ .Values.openTelemetry.region }}"
-{{- if not .Values.openTelemetry.kafka.enabled }}
+{{- if $opensearch }}
   envFrom:
     - secretRef:
          name: otel-basic-auth
@@ -164,7 +164,7 @@ spec:
           - action: insert
             key: k8s.node.name
             value: ${KUBE_NODE_NAME}
-{{- if not .Values.openTelemetry.kafka.enabled }}
+{{- if $opensearch }}
       attributes/failover_username_a:
         actions:
           - action: insert
@@ -421,6 +421,7 @@ spec:
     extensions:
       file_storage/journald:
         directory: .
+{{- if $opensearch }}
       basicauth/failover_a:
         client_auth:
           username: ${failover_username_a}
@@ -429,6 +430,7 @@ spec:
         client_auth:
           username: ${failover_username_b}
           password: ${failover_password_b}
+{{- end }}
 {{- if (dig "pprof" "enabled" false .Values.openTelemetry) }}
       {{- include "pprof.extension" . | nindent 6 }}
 {{- end }}
@@ -496,8 +498,10 @@ spec:
     service:
       extensions:
         - file_storage/journald
+{{- if $opensearch }}
         - basicauth/failover_a
         - basicauth/failover_b
+{{- end }}
 {{- if .Values.openTelemetry.logsCollector.k8seventsConfig.enabled }}
         - k8s_leader_elector
 {{- end }}
