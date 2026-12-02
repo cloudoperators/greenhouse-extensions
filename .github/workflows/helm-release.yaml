@@ -36,6 +36,7 @@ on:
       - netapp-monitoring/charts/**
       - k8s-gateway-api/charts/**
       - rootstock/charts/**
+      - greenhouse-external-plugin/charts/**
 
 
 permissions:
@@ -109,6 +110,8 @@ jobs:
             chartName: k8s-gateway-api
           - chartDir: rootstock/charts
             chartName: rootstock
+          - chartDir: greenhouse-external-plugin/charts
+            chartName: greenhouse-external-plugin
 
 
     steps:
