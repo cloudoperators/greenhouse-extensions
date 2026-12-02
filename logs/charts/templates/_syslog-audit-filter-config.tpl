@@ -95,9 +95,11 @@ transform/syslog_semconv_normalization:
         # Role mapping (Collector = server, sender = client)
         # All statements are defensive: only populate semconv field if not already set.
         - 'set(log.attributes["server.address"], log.attributes["net.host.name"]) where log.attributes["server.address"] == nil and log.attributes["net.host.name"] != nil'
-        - 'set(log.attributes["server.port"], log.attributes["net.host.port"]) where log.attributes["server.port"] == nil and log.attributes["net.host.port"] != nil'
+        - 'set(log.attributes["server.port"], Int(log.attributes["server.port"])) where log.attributes["server.port"] != nil and IsString(log.attributes["server.port"])'
+        - 'set(log.attributes["client.port"], Int(log.attributes["client.port"])) where log.attributes["client.port"] != nil and IsString(log.attributes["client.port"])'
+        - 'set(log.attributes["server.port"], Int(log.attributes["net.host.port"])) where log.attributes["server.port"] == nil and log.attributes["net.host.port"] != nil'
         - 'set(log.attributes["client.address"], log.attributes["net.peer.name"]) where log.attributes["client.address"] == nil and log.attributes["net.peer.name"] != nil'
-        - 'set(log.attributes["client.port"], log.attributes["net.peer.port"]) where log.attributes["client.port"] == nil and log.attributes["net.peer.port"] != nil'
+        - 'set(log.attributes["client.port"], Int(log.attributes["net.peer.port"])) where log.attributes["client.port"] == nil and log.attributes["net.peer.port"] != nil'
 
         # Network vantage-point view
         - 'set(log.attributes["network.local.address"], log.attributes["net.host.ip"]) where log.attributes["network.local.address"] == nil and log.attributes["net.host.ip"] != nil'
