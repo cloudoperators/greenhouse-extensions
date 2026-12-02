@@ -33,11 +33,12 @@ spec:
 {{- end }}
   tolerations:
   - operator: Exists
-  {{- if .Values.auditLogs.podAnnotations }}
   podAnnotations:
-    {{- toYaml .Values.auditLogs.podAnnotations | nindent 4 }}
+    kubectl.kubernetes.io/default-container: "otc-container"
     secret.reloader.stakater.com/auto: "true"
-  {{- end }}
+    {{- with .Values.auditLogs.podAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
   {{- if hasKey .Values.auditLogs "terminationGracePeriodSeconds" }}
   terminationGracePeriodSeconds: {{ .Values.auditLogs.terminationGracePeriodSeconds }}
   {{- end }}
