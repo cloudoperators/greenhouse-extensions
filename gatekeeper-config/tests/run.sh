@@ -13,6 +13,7 @@ trap 'kill "$parser_pid"' EXIT
 
 rm -rf rendered
 helm template ../charts -f values-test.yaml --output-dir rendered >/dev/null
+helm template ../charts -f values-test.yaml --set ownerLabel=example.com/support-group --output-dir rendered/owner-label >/dev/null
 
 for f in fixtures/*/*.in.yaml; do
   helm-manifest-generator < "$f" > "${f%.in.yaml}.out.yaml"
