@@ -319,6 +319,10 @@ spec:
 
 You can further customize the datasource resource using the `selector` field if you want to target specific Perses instances.
 
+The datasource URL points to the in-cluster Thanos Query service of the enabled Query implementation:
+- `thanos.query.enabled`: `http://<release>-query.<namespace>.svc:10902/thanos` (path follows `thanos.query.web.routePrefix`).
+- `thanosCommunity.query.enabled`: `http://<fullname>-query.<namespace>.svc:<thanosCommunity.query.service.httpPort>`, where `<fullname>` honours `thanosCommunity.fullnameOverride`. The path follows `--web.route-prefix` (or `--web.external-prefix` if no route prefix is set) in `thanosCommunity.query.extraArgs`.
+
 **Note:**  
 - The Perses datasource is always created as the global default for Perses.
 - The datasource configmap is required for Perses to fetch data for its visualizations.

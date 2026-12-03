@@ -24,7 +24,7 @@ data:
             "proxy": {
               "kind": "HTTPProxy",
               "spec": {
-                "url": "{{ printf "http://%s-query.%s.svc:10902/thanos" $.Release.Name $.Release.Namespace }}"
+                "url": "{{ include "thanos.query.datasourceURL" . }}"
               }
             }
           }
