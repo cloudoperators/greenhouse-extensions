@@ -39,57 +39,22 @@ object-storage-configs.yaml
 {{- end }}
 
 {{/*
-Normalizes a Thanos web prefix the way Thanos Query does ("/" + trim "/"), returning "" for the root.
-*/}}
-{{- define "thanos.query.normalizePrefix" -}}
-{{- $p := trimAll "/" (toString .) -}}
-{{- if $p -}}/{{ $p }}{{- end -}}
-{{- end -}}
-
-{{/*
 In-cluster URL of the Thanos Query HTTP API used by the Perses datasource.
-The legacy Query serves under thanos.query.web.routePrefix (default /thanos). The thanosCommunity
-Query serves under --web.route-prefix from thanosCommunity.query.extraArgs, falling back to
---web.external-prefix, and at / if neither is set.
+The thanosCommunity Service name and namespace come from the subchart's own helpers. Its path
+follows --web.route-prefix in thanosCommunity.query.extraArgs and is / if that flag is not set.
 */}}
 {{- define "thanos.query.datasourceURL" -}}
 {{- if .Values.thanos.query.enabled -}}
-{{- $prefix := include "thanos.query.normalizePrefix" (default "/thanos" .Values.thanos.query.web.routePrefix) -}}
-{{- printf "http://%s-query.%s.svc:10902%s" (include "release.name" .) .Release.Namespace $prefix -}}
+{{- printf "http://%s-query.%s.svc:10902/thanos" (include "release.name" .) .Release.Namespace -}}
 {{- else -}}
 {{- $tc := .Values.thanosCommunity -}}
-{{- $name := default "thanosCommunity" $tc.nameOverride | trunc 63 | trimSuffix "-" -}}
-{{- $fullname := "" -}}
-{{- if $tc.fullnameOverride -}}
-{{- $fullname = $tc.fullnameOverride | trunc 63 | trimSuffix "-" -}}
-{{- else if contains $name .Release.Name -}}
-{{- $fullname = .Release.Name | trunc 63 | trimSuffix "-" -}}
-{{- else -}}
-{{- $fullname = printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" -}}
+{{- $ctx := dict "Values" $tc "Chart" (dict "Name" "thanosCommunity") "Release" .Release -}}
+{{- $prefix := "" -}}
+{{- range $tc.query.extraArgs -}}
+{{- if hasPrefix "--web.route-prefix=" (toString .) }}{{ $prefix = trimAll "/" (trimPrefix "--web.route-prefix=" (toString .)) }}{{ end -}}
 {{- end -}}
-{{- $service := printf "%s-query" $fullname | trunc 63 | trimSuffix "-" -}}
-{{- $namespace := default .Release.Namespace $tc.namespaceOverride -}}
-{{- $args := $tc.query.extraArgs | default list -}}
-{{- $route := "" -}}
-{{- $external := "" -}}
-{{- range $i, $arg := $args -}}
-{{- $arg = toString $arg -}}
-{{- $next := "" -}}
-{{- if lt (add1 $i) (len $args) -}}
-{{- $next = toString (index $args (add1 $i)) -}}
-{{- end -}}
-{{- if hasPrefix "--web.route-prefix=" $arg -}}
-{{- $route = trimPrefix "--web.route-prefix=" $arg -}}
-{{- else if eq $arg "--web.route-prefix" -}}
-{{- $route = $next -}}
-{{- else if hasPrefix "--web.external-prefix=" $arg -}}
-{{- $external = trimPrefix "--web.external-prefix=" $arg -}}
-{{- else if eq $arg "--web.external-prefix" -}}
-{{- $external = $next -}}
-{{- end -}}
-{{- end -}}
-{{- $prefix := include "thanos.query.normalizePrefix" (default $external $route) -}}
-{{- printf "http://%s.%s.svc:%v%s" $service $namespace $tc.query.service.httpPort $prefix -}}
+{{- printf "http://%s.%s.svc:%v" (include "thanos.compName" (list $ctx "query")) (include "thanos.namespace" $ctx) $tc.query.service.httpPort -}}
+{{- with $prefix }}/{{ . }}{{ end -}}
 {{- end -}}
 {{- end -}}
 
