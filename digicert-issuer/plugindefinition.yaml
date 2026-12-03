@@ -58,3 +58,8 @@ spec:
       required: false
       type: string
       default: cert-manager
+    - name: certManager.clusterIssuerApprover.enabled
+      description: Enable or disable the cluster issuer approver functionality.
+      required: false
+      type: boolean
+      default: false
