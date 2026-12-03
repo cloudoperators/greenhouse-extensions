@@ -39,9 +39,10 @@ object-storage-configs.yaml
 {{- end }}
 
 {{/*
-In-cluster URL of the Thanos Query HTTP API used by the Perses datasource.
-The thanosCommunity Service name and namespace come from the subchart's own helpers. Its path
-follows --web.route-prefix in thanosCommunity.query.extraArgs and is / if that flag is not set.
+Perses datasource URL for Thanos Query.
+- thanos.query.enabled:          http://<release>-query.<namespace>.svc:10902/thanos
+- thanosCommunity.query.enabled: http://<fullname>-query.<namespace>.svc:<httpPort>[/<route-prefix>]
+  (name and namespace from the subchart, prefix from --web.route-prefix in extraArgs)
 */}}
 {{- define "thanos.query.datasourceURL" -}}
 {{- if .Values.thanos.query.enabled -}}
