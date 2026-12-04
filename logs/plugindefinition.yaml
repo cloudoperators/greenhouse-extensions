@@ -46,6 +46,16 @@ spec:
       required: false
       type: bool
     - default: false
+      description: Writes the logs to files in a hostPath directory on each node
+      name: openTelemetry.logsCollector.fileExporter.enabled
+      required: false
+      type: bool
+    - default: /var/lib/otel-file-exporter/logs
+      description: Host directory the file exporter writes to
+      name: openTelemetry.logsCollector.fileExporter.hostPath
+      required: false
+      type: string
+    - default: false
       description: Enables the standalone external OTel Collector StatefulSet for syslog, traces, and external event ingestion
       name: openTelemetry.externalCollector.enabled
       required: false

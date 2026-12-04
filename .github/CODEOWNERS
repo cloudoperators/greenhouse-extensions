@@ -22,13 +22,14 @@ Dockerfile.integration-test @cloudoperators/greenhouse-core @cloudoperators/gree
 /alerts/                  @cloudoperators/greenhouse-observability
 /audit-logs/              @cloudoperators/greenhouse-observability
 /blackbox-exporter/       @cloudoperators/greenhouse-observability
-/cert-manager/            @cloudoperators/greenhouse-backend
-/digicert-issuer/         @cloudoperators/greenhouse-backend
-/disco/                   @cloudoperators/greenhouse-backend
+/cert-manager/            @cloudoperators/greenhouse-backend @cloudoperators/lifecycle-management
+/digicert-issuer/         @cloudoperators/greenhouse-backend @cloudoperators/lifecycle-management
+/disco/                   @cloudoperators/greenhouse-backend @cloudoperators/lifecycle-management
 /doop/                    @andypf @artiereus @edda @hodanoori @tilmanhaupt @uwe-mayer
 /doop-api/                @cloudoperators/greenhouse-backend
 /exposed-services/        @cloudoperators/greenhouse-backend
 /external-dns/            @cloudoperators/greenhouse-backend
+/flux/                    @cloudoperators/greenhouse-backend @cloudoperators/lifecycle-management
 /gatekeeper/              @cloudoperators/greenhouse-backend
 /gatekeeper-doop/         @cloudoperators/greenhouse-backend
 /ingress-nginx/           @cloudoperators/greenhouse-backend
