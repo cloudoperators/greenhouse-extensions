@@ -304,9 +304,11 @@ spec:
             conditions:
               - log.attributes["sap.cc.audit.source"] == "barbican-api"
             statements:
-              - merge_maps(log.attributes, ExtractGrokPatterns(log.body, "^(?<timestamp_date>%{YEAR}-%{MONTHNUM}-%{MONTHDAY}) (?<timestamp_time>%{HOUR}:%{MINUTE}:%{SECOND})\\.(?<microseconds>%{INT}) %{NOTSPACE} %{NOTSPACE:_severity_text} %{NOTSPACE:otel.scope.name} (\\[)?(req-)%{NOTSPACE:openstack.request.id} ?(g%{NOTSPACE:openstack.global.request.id}) ?%{NOTSPACE:user.id} ?%{NOTSPACE:openstack.project.id} ?%{NOTSPACE:openstack.domain.id} ?%{NOTSPACE:user.domain.id} ?%{NOTSPACE:openstack.project.domain.id} %{NOTSPACE}\\] ?%{GREEDYDATA:message}", true), "upsert")
+            # Remove the wsgi prefix within prod environment. Can be removed when fix is applied
+              - replace_pattern(log.body, "^(\\[[^\\]]*\\]\\s*)+", "") where IsMatch(log.body, "^\\[")
+              - merge_maps(log.attributes, ExtractGrokPatterns(log.body, "^(?<timestamp_date>%{YEAR}-%{MONTHNUM}-%{MONTHDAY}) (?<timestamp_time>%{HOUR}:%{MINUTE}:%{SECOND})[.,](?<microseconds>%{INT}) %{NOTSPACE} %{NOTSPACE:_severity_text} %{NOTSPACE:otel.scope.name} (\\[)?(req-)%{NOTSPACE:openstack.request.id} ?(g%{NOTSPACE:openstack.global.request.id}) ?%{NOTSPACE:user.id} ?%{NOTSPACE:openstack.project.id} ?%{NOTSPACE:openstack.domain.id} ?%{NOTSPACE:user.domain.id} ?%{NOTSPACE:openstack.project.domain.id} %{NOTSPACE}\\] ?%{GREEDYDATA:message}", true), "upsert")
               - merge_maps(log.attributes, ExtractGrokPatterns(log.body, "%{TIMESTAMP_ISO8601} %{NOTSPACE} %{NOTSPACE} %{INT} %{NOTSPACE:_severity_text} %{NOTSPACE:otel.scope.name} %{GREEDYDATA:message}", true), "upsert") where not IsMatch(log.body, "\\[req-")
-              - merge_maps(log.attributes, ExtractPatterns(log.body, "(?P<timestamp_date>\\d{4}-\\d{2}-\\d{2}) (?P<timestamp_time>\\d{2}:\\d{2}:\\d{2})\\.(?P<microseconds>\\d+)"), "upsert")
+              - merge_maps(log.attributes, ExtractPatterns(log.body, "(?P<timestamp_date>\\d{4}-\\d{2}-\\d{2}) (?P<timestamp_time>\\d{2}:\\d{2}:\\d{2})[.,](?P<microseconds>\\d+)"), "upsert")
               - set(log.severity_text, log.attributes["_severity_text"]) where log.attributes["_severity_text"] != nil
               - set(log.time_unix_nano, UnixNano(Time(Concat([log.attributes["timestamp_date"], " ", log.attributes["timestamp_time"]], " "), "%Y-%m-%d %H:%M:%S")) + Int(log.attributes["microseconds"]) * 1000) where log.attributes["timestamp_date"] != nil
               - delete_key(log.attributes, "_severity_text")
