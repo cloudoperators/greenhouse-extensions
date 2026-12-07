@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: kgateway
 spec:
-  version: 2.4.3
+  version: 2.5.2
   displayName: KGateway
   description: >-
     Kubernetes-native API gateway built on Envoy and the Gateway API. Originally
@@ -17,7 +17,7 @@ spec:
   helmChart:
     name: kgateway
     repository: oci://cr.kgateway.dev/kgateway-dev/charts
-    version: v2.4.3
+    version: v2.5.2
   options:
     - name: image.registry
       description: >-
