@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: digicert-issuer
 spec:
-  version: 1.4.4
+  version: 1.4.5
   displayName: DigiCert extensions
   description: Extensions to the cert-manager for DigiCert support
   docMarkDownUrl: https://raw.githubusercontent.com/cloudoperators/greenhouse-extensions/main/digicert-issuer/README.md
@@ -61,5 +61,5 @@ spec:
     - name: certManager.clusterIssuerApprover.enabled
       description: Enable or disable the cluster issuer approver functionality.
       required: false
-      type: boolean
+      type: bool
       default: false
