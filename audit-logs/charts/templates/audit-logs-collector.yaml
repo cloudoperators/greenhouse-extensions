@@ -334,6 +334,14 @@ spec:
               - set(log.attributes["output_fields.proc.sid"], log.cache["output_fields"]["proc.sid"]) where log.cache["output_fields"]["proc.sid"] != nil
               - set(log.attributes["output_fields.user.loginuid"], log.cache["output_fields"]["user.loginuid"]) where log.cache["output_fields"]["user.loginuid"] != nil
               - set(log.attributes["output_fields.user.name"], log.cache["output_fields"]["user.name"]) where log.cache["output_fields"]["user.name"] != nil
+              # tpl additions (fields and severity not covered above)
+              - set(log.attributes["process.executable.path"], log.cache["output_fields"]["proc.exepath"]) where log.cache["output_fields"]["proc.exepath"] != nil
+              - set(log.severity_text, log.cache["priority"]) where log.cache["priority"] != nil
+              - set(log.severity_number, SEVERITY_NUMBER_FATAL) where log.cache["priority"] == "Emergency" or log.cache["priority"] == "Alert" or log.cache["priority"] == "Critical"
+              - set(log.severity_number, SEVERITY_NUMBER_ERROR) where log.cache["priority"] == "Error"
+              - set(log.severity_number, SEVERITY_NUMBER_WARN) where log.cache["priority"] == "Warning"
+              - set(log.severity_number, SEVERITY_NUMBER_INFO) where log.cache["priority"] == "Notice" or log.cache["priority"] == "Informational"
+              - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.cache["priority"] == "Debug"
 
       transform/keystone_api:
         error_mode: ignore
