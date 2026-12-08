@@ -178,10 +178,6 @@ auditLogs:
     #     replicas: <int>                        # optional; per-collector replica count, falls back to ingesterCollector.replicas
     #     affinity: {}                           # optional; per-collector node/pod affinity overriding ingesterCollector.affinity
     #     extraProcessors: <list>               # optional, ordered list of {name, config} entries; each is added to processors: and appended to the pipeline in this order
-    #     falcoParsing: bool                    # optional, default false; adds transform/falco_parsing. Normalises Falco syscall alerts
-    #                                           # (sap.cc.audit.source == "falco") arriving via the external-http webhook path: parses output_fields_string,
-    #                                           # promotes k8s.namespace.name/process.*/container.*/falco.*, maps Falco priority to severity, and moves
-    #                                           # the OCB envelope to resource.attributes.
     #     kafka: { brokers, protocol_version, encoding, tls }  # optional override of auditLogs.logsCollector.kafka (only applied when kafka.brokers is non-empty)
     #     opensearch:
     #       endpoint: <url>
@@ -239,6 +235,26 @@ auditLogs:
       # -- Enables PrometheusRule resources to be created.
       create: true
 
+      # -- PrometheusRules to enable.
+      enabled:
+        # Falco fortlogs (CRITICAL). Require the opensearch-query-exporter
+        # queries from opensearch/chart/queries/falco-fortlogs.yaml to be
+        # loaded via the opensearch plugin's queryExporter.queries.
+        - FalcoOTelQueueRenameOrDelete
+        - FalcoOTelOpenSearchCAWrite
+        - FalcoOTelKafkaCAWrite
+        - FalcoOTelSyslogTLSWrite
+        - FalcoOTelElasticCertWrite
+        - FalcoOTelPodMountSyscall
+        - FalcoOpenSearchDataWrite
+        - FalcoOpenSearchDataRenameOrDelete
+        - FalcoOpenSearchConfigWrite
+        - FalcoOpenSearchDataExecve
+        - FalcoKafkaDataWrite
+        - FalcoKafkaDataRenameOrDelete
+        - FalcoKafkaConfigWrite
+        - FalcoKafkaDataExecve
+      
       # -- Labels for PrometheusRules.
       labels: {}
 
@@ -247,6 +263,25 @@ auditLogs:
       additionalRuleLabels:
         # support_group: support
         # service: my-service
+
+      # -- Playbook URLs for alerts. Override to point to custom runbooks.
+      # @default -- See values.yaml
+      playbooksUrls:
+        # Falco fortlogs playbooks.
+        falcoOTelQueueRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelQueueRenameOrDelete.md"
+        falcoOTelOpenSearchCAWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelOpenSearchCAWrite.md"
+        falcoOTelKafkaCAWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelKafkaCAWrite.md"
+        falcoOTelSyslogTLSWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelSyslogTLSWrite.md"
+        falcoOTelElasticCertWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelElasticCertWrite.md"
+        falcoOTelPodMountSyscall: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelPodMountSyscall.md"
+        falcoOpenSearchDataWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchDataWrite.md"
+        falcoOpenSearchDataRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchDataRenameOrDelete.md"
+        falcoOpenSearchConfigWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchConfigWrite.md"
+        falcoOpenSearchDataExecve: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchDataExecve.md"
+        falcoKafkaDataWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaDataWrite.md"
+        falcoKafkaDataRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaDataRenameOrDelete.md"
+        falcoKafkaConfigWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaConfigWrite.md"
+        falcoKafkaDataExecve: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaDataExecve.md"
 
 auditPoller:
   # -- Enables the audit-poller deployment for polling IAS audit logs
