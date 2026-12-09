@@ -19,7 +19,7 @@ spec:
       matchLabels:
         owner: helm
   parameters:
-    helmManifestParserURL: {{ required "policies.deprecatedApiVersion.helmManifestParserURL is required when policies.deprecatedApiVersion.enabled=true" .Values.policies.deprecatedApiVersion.helmManifestParserURL | quote }}
+    helmManifestParserURL: {{ include "gatekeeper-config.helmManifestParserURL" (list . "deprecatedApiVersion") | quote }}
     kubernetesVersion: '1.32'
     apiVersions:
       - flowcontrol.apiserver.k8s.io/v1beta3
