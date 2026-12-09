@@ -234,3 +234,21 @@ __parse_response(container, resp) := result if {
 	result := {"error": sprintf("Could not reach doop-image-checker (%q). Please retry in ~5 minutes.", [msg])}
 }
 {{- end }}
+
+{{- define "gatekeeper-config.helmManifestParser.labels" -}}
+app.kubernetes.io/name: helm-manifest-parser
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+
+{{- define "gatekeeper-config.helmManifestParserURL" -}}
+{{- $root := index . 0 -}}
+{{- $policy := index . 1 -}}
+{{- $url := (index $root.Values.policies $policy).helmManifestParserURL -}}
+{{- if $url -}}
+{{- $url -}}
+{{- else if $root.Values.helmManifestParser.enabled -}}
+{{- printf "http://%s-helm-manifest-parser.%s.svc" $root.Release.Name $root.Release.Namespace -}}
+{{- else -}}
+{{- fail (printf "policies.%s.helmManifestParserURL or helmManifestParser.enabled is required when policies.%s.enabled=true" $policy $policy) -}}
+{{- end -}}
+{{- end -}}
