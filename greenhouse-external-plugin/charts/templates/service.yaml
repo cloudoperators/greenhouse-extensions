@@ -1,0 +1,26 @@
+{{/*
+SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "greenhouse-external-plugin.fullname" . }}
+  labels:
+    greenhouse.sap/expose: "true"
+    {{- include "greenhouse-external-plugin.labels" . | nindent 4 }}
+  annotations:
+    greenhouse.sap/expose: "true"
+    {{- with .Values.service.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "greenhouse-external-plugin.selectorLabels" . | nindent 4 }}

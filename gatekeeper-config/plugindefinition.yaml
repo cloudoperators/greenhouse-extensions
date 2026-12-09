@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: gatekeeper-config
 spec:
-  version: 0.4.2
+  version: 0.4.6
   displayName: Gatekeeper Config
   description: |
     Deploys OPA Gatekeeper ConstraintTemplates and Constraints for Kubernetes
@@ -17,8 +17,51 @@ spec:
   helmChart:
     name: gatekeeper-config
     repository: oci://ghcr.io/cloudoperators/greenhouse-extensions/charts
-    version: 0.4.2
+    version: 0.4.6
   options:
+    - name: ownerLabel
+      displayName: Owner label
+      description: Label on Kubernetes objects that names the owning team. Violations on such objects are reported with its value.
+      default: greenhouse.sap/owned-by
+      required: false
+      type: string
+
+    - name: helmManifestParser.enabled
+      displayName: Helm manifest parser enabled
+      description: Deploy the helm-manifest-parser service that decodes Helm release Secrets for the deprecated-api-version and oli-labels-required policies.
+      default: false
+      required: false
+      type: bool
+    - name: helmManifestParser.image.repository
+      displayName: Helm manifest parser image repository
+      description: Container image repository of the gatekeeper-addons bundle that ships the helm-manifest-parser.
+      default: ghcr.io/cloudoperators/gatekeeper-addons
+      required: false
+      type: string
+    - name: helmManifestParser.image.tag
+      displayName: Helm manifest parser image tag
+      description: Container image tag. Required when helmManifestParser.enabled is set.
+      required: false
+      type: string
+    - name: helmManifestParser.replicas
+      displayName: Helm manifest parser replicas
+      description: Number of helm-manifest-parser replicas.
+      default: 2
+      required: false
+      type: int
+    - name: helmManifestParser.resources
+      displayName: Helm manifest parser resources
+      description: Resource requests and limits for the helm-manifest-parser container.
+      default:
+        requests:
+          cpu: 100m
+          memory: 192Mi
+        limits:
+          cpu: 1000m
+          memory: 192Mi
+      required: false
+      type: map
+
     - name: policies.highCpuRequests.enabled
       displayName: High CPU requests policy enabled
       description: Enable the high-cpu-requests policy.
@@ -193,7 +236,7 @@ spec:
 
     - name: policies.deprecatedApiVersion.enabled
       displayName: Deprecated API version policy enabled
-      description: Enable the deprecated-api-version policy. Requires gatekeeper-doop (helm-manifest-parser).
+      description: Enable the deprecated-api-version policy. Requires the helm-manifest-parser.
       default: false
       required: false
       type: bool
@@ -205,13 +248,13 @@ spec:
       type: string
     - name: policies.deprecatedApiVersion.helmManifestParserURL
       displayName: Helm manifest parser URL (deprecated-api-version)
-      description: URL of the helm-manifest-parser service. Required when deprecated-api-version is enabled.
+      description: URL of the helm-manifest-parser service. Defaults to the one deployed by helmManifestParser.enabled.
       required: false
       type: string
 
     - name: policies.oliLabelsRequired.enabled
       displayName: OLI labels required policy enabled
-      description: Enable the oli-labels-required policy. Requires gatekeeper-doop (helm-manifest-parser).
+      description: Enable the oli-labels-required policy. Requires the helm-manifest-parser.
       default: false
       required: false
       type: bool
@@ -223,7 +266,7 @@ spec:
       type: string
     - name: policies.oliLabelsRequired.helmManifestParserURL
       displayName: Helm manifest parser URL (oli-labels-required)
-      description: URL of the helm-manifest-parser service. Required when oli-labels-required is enabled.
+      description: URL of the helm-manifest-parser service. Defaults to the one deployed by helmManifestParser.enabled.
       required: false
       type: string
     - name: policies.oliLabelsRequired.knownExceptions

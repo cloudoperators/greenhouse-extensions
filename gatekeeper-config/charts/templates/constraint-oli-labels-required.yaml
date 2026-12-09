@@ -18,9 +18,13 @@ spec:
     labelSelector:
       matchLabels:
         owner: helm
+      matchExpressions:
+        - key: status
+          operator: In
+          values: ["pending-install", "pending-upgrade", "deployed"]
     excludedNamespaces:
       {{- toYaml .Values.policies.oliLabelsRequired.excludedNamespaces | nindent 6 }}
   parameters:
-    helmManifestParserURL: {{ required "policies.oliLabelsRequired.helmManifestParserURL is required when policies.oliLabelsRequired.enabled=true" .Values.policies.oliLabelsRequired.helmManifestParserURL | quote }}
+    helmManifestParserURL: {{ include "gatekeeper-config.helmManifestParserURL" (list . "oliLabelsRequired") | quote }}
     knownExceptions: {{ .Values.policies.oliLabelsRequired.knownExceptions | toJson }}
 {{- end }}

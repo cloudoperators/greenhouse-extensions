@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: greenhouse.sap/v1alpha1
+kind: PluginDefinition
+metadata:
+  name: greenhouse-external-plugin
+spec:
+  version: "0.1.0"
+  displayName: Greenhouse External Plugin
+  description: >-
+    Hosts a Greenhouse external plugin bundle served as a static JS module
+    (index.js) and exposed via Greenhouse service exposure.
+  docMarkDownUrl: https://raw.githubusercontent.com/cloudoperators/greenhouse-extensions/main/greenhouse-external-plugin/README.md
+  helmChart:
+    name: greenhouse-external-plugin
+    repository: oci://ghcr.io/cloudoperators/greenhouse-extensions/charts
+    version: 0.1.0
+  uiApplication:
+    name: External Plugin
+    version: "latest"
+  options:
+    - name: image.repository
+      description: Container image repository for the plugin bundle
+      required: false
+      default: ghcr.io/cloudoperators/juno-app-greenhouse-external-plugin
+      type: string
+    - name: image.tag
+      description: Container image tag (pin to a specific plugin version)
+      required: false
+      type: string

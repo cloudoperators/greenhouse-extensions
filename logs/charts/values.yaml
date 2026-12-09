@@ -58,7 +58,7 @@ openTelemetry:
     # -- Image repository for OpenTelemetry Collector
     repository: ghcr.io/cloudoperators/opentelemetry-collector-contrib
     # -- Image tag for OpenTelemetry Collector
-    tag: "86737a0"
+    tag: "f65f66a"
 
   # -- custom Labels applied to servicemonitor, secrets and collectors
   customLabels: {}
@@ -232,6 +232,21 @@ openTelemetry:
     # -- Max characters for the log body in the truncate_message processor. Keep below the
     # Lucene 32766-byte term limit so OpenSearch never permanently rejects a document.
     maxMessageLength: 32000
+    # -- Writes logs to one JSON file per UTC day on each node.
+    fileExporter:
+      # -- Enables the file exporter instead of OpenSearch or Kafka.
+      enabled: false
+      # -- Host directory the files are written to, mounted read-write into the collector.
+      hostPath: /var/lib/otel-file-exporter/logs
+      # -- File name prefix, written as <fileName>-<YYYY-MM-DD>.json.
+      fileName: logs
+      rotation:
+        # -- Megabytes before a day's file rotates. High enough that a normal day stays one file.
+        maxMegabytes: 5120
+        # -- Days to keep rotated files, 0 keeps them forever.
+        maxDays: 0
+        # -- Rotated files to keep, 0 keeps all.
+        maxBackups: 0
     # -- Activates the journald receiver (requires logsCollector to be enabled).
     journaldConfig:
       enabled: true
@@ -294,6 +309,14 @@ openTelemetry:
       auditKafkaTopic: ""
       # -- Kafka topic for non-audit syslog logs (only used when kafka is enabled)
       nonAuditKafkaTopic: ""
+      # -- Plausibility bounds for parsed syslog timestamps, used by the syslog TCP/UDP receivers and by syslogTLSConfig. Each is one number with unit h, m or s (no d).
+      # A record whose parsed time is more than maxFuture ahead of, or maxPast behind, the collector's receive time gets the receive time;
+      # the parsed time goes to attribute event.created if that is not set yet.
+      timestampBounds:
+        # -- Parsed timestamps more than this ahead of the receive time are replaced.
+        maxFuture: 15m
+        # -- Parsed timestamps more than this behind the receive time are replaced (168h = 7 days). Raise it if senders replay older buffered events.
+        maxPast: 168h
       # -- OpenSearch configuration for syslog logs
       openSearchLogs:
         # -- OpenSearch endpoint for audit-relevant syslog logs

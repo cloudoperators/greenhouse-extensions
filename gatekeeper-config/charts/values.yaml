@@ -1,6 +1,23 @@
 # SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
 # SPDX-License-Identifier: Apache-2.0
 
+ownerLabel: greenhouse.sap/owned-by
+
+helmManifestParser:
+  enabled: false
+  image:
+    repository: ghcr.io/cloudoperators/gatekeeper-addons
+    tag: ""
+    pullPolicy: IfNotPresent
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 1000m
+      memory: 192Mi
+
 policies:
   highCpuRequests:
     enabled: true
@@ -49,13 +66,13 @@ policies:
     enabled: false
     enforcementAction: dryrun
 
-  # requires gatekeeper-doop: helmManifestParserURL must be set
+  # requires helm-manifest-parser: enable helmManifestParser or set helmManifestParserURL
   deprecatedApiVersion:
     enabled: false
     enforcementAction: dryrun
     helmManifestParserURL: ""
 
-  # requires gatekeeper-doop: helmManifestParserURL must be set
+  # requires helm-manifest-parser: enable helmManifestParser or set helmManifestParserURL
   oliLabelsRequired:
     enabled: false
     enforcementAction: dryrun
