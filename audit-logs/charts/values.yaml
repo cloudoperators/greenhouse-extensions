@@ -268,20 +268,20 @@ auditLogs:
       # @default -- See values.yaml
       playbooksUrls:
         # Falco fortlogs playbooks.
-        falcoOTelQueueRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOTelQueueRenameOrDelete.md"
-        falcoOTelOpenSearchCAWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOTelOpenSearchCAWrite.md"
-        falcoOTelKafkaCAWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOTelKafkaCAWrite.md"
-        falcoOTelSyslogTLSWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOTelSyslogTLSWrite.md"
-        falcoOTelElasticCertWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOTelElasticCertWrite.md"
-        falcoOTelPodMountSyscall: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOTelPodMountSyscall.md"
-        falcoOpenSearchDataWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOpenSearchDataWrite.md"
-        falcoOpenSearchDataRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOpenSearchDataRenameOrDelete.md"
-        falcoOpenSearchConfigWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOpenSearchConfigWrite.md"
-        falcoOpenSearchDataExecve: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoOpenSearchDataExecve.md"
-        falcoKafkaDataWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoKafkaDataWrite.md"
-        falcoKafkaDataRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoKafkaDataRenameOrDelete.md"
-        falcoKafkaConfigWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoKafkaConfigWrite.md"
-        falcoKafkaDataExecve: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/charts/playbooks/FalcoKafkaDataExecve.md"
+        falcoOTelQueueRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelQueueRenameOrDelete.md"
+        falcoOTelOpenSearchCAWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelOpenSearchCAWrite.md"
+        falcoOTelKafkaCAWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelKafkaCAWrite.md"
+        falcoOTelSyslogTLSWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelSyslogTLSWrite.md"
+        falcoOTelElasticCertWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelElasticCertWrite.md"
+        falcoOTelPodMountSyscall: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOTelPodMountSyscall.md"
+        falcoOpenSearchDataWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchDataWrite.md"
+        falcoOpenSearchDataRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchDataRenameOrDelete.md"
+        falcoOpenSearchConfigWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchConfigWrite.md"
+        falcoOpenSearchDataExecve: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoOpenSearchDataExecve.md"
+        falcoKafkaDataWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaDataWrite.md"
+        falcoKafkaDataRenameOrDelete: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaDataRenameOrDelete.md"
+        falcoKafkaConfigWrite: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaConfigWrite.md"
+        falcoKafkaDataExecve: "https://github.com/cloudoperators/greenhouse-extensions/tree/main/audit-logs/playbooks/FalcoKafkaDataExecve.md"
 
 auditPoller:
   # -- Enables the audit-poller deployment for polling IAS audit logs
