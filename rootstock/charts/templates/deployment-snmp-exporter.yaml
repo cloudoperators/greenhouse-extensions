@@ -1,0 +1,97 @@
+{{/*
+SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+SPDX-License-Identifier: Apache-2.0
+*/}}
+
+{{- if .Values.snmpExporter.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "rootstock.fullname" . }}-snmp-exporter
+  namespace: {{ include "rootstock.namespace" . }}
+  labels:
+    {{- include "rootstock.labels" . | nindent 4 }}
+    app.kubernetes.io/component: snmp-exporter
+spec:
+  replicas: {{ .Values.snmpExporter.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      {{- include "rootstock.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: snmp-exporter
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/cm-snmp-config.yaml") . | sha256sum }}
+        {{- with .Values.snmpExporter.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "rootstock.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: snmp-exporter
+        {{- with .Values.snmpExporter.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "rootstock.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: snmp-exporter
+          securityContext:
+            {{- toYaml .Values.snmpExporter.securityContext | nindent 12 }}
+          image: "{{ .Values.snmpExporter.image.repository }}:{{ .Values.snmpExporter.image.tag }}"
+          imagePullPolicy: {{ .Values.snmpExporter.image.pullPolicy }}
+          args:
+            - --config.file=/etc/snmp_exporter/modules.yaml,/etc/snmp_exporter_auth/auths.yaml
+          ports:
+            - name: snmp-metrics
+              containerPort: {{ .Values.snmpExporter.service.port }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: snmp-metrics
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /
+              port: snmp-metrics
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.snmpExporter.resources | nindent 12 }}
+          volumeMounts:
+            - name: snmp-config
+              mountPath: /etc/snmp_exporter
+              readOnly: true
+            - name: snmp-auth
+              mountPath: /etc/snmp_exporter_auth
+              readOnly: true
+      volumes:
+        - name: snmp-config
+          configMap:
+            name: {{ include "rootstock.fullname" . }}-snmp-config
+            defaultMode: 0400
+        - name: snmp-auth
+          secret:
+            secretName: {{ .Values.snmpExporter.authSecretName | default (printf "%s-snmp-auth" (include "rootstock.fullname" .)) }}
+            defaultMode: 0400
+
+      {{- with .Values.snmpExporter.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.snmpExporter.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.snmpExporter.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
