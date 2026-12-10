@@ -33,7 +33,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOTelQueueRenameOrDelete }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -48,7 +48,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOTelOpenSearchCAWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -63,7 +63,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOTelKafkaCAWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -78,7 +78,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOTelSyslogTLSWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -93,7 +93,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOTelElasticCertWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -108,7 +108,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOTelPodMountSyscall }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -123,7 +123,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOpenSearchDataWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -138,7 +138,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOpenSearchDataRenameOrDelete }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -153,7 +153,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOpenSearchConfigWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -168,7 +168,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoOpenSearchDataExecve }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -183,7 +183,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoKafkaDataWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -198,7 +198,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoKafkaDataRenameOrDelete }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -213,7 +213,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: warning
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoKafkaConfigWrite }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
@@ -228,7 +228,7 @@ spec:
         for: 0m
         labels:
           context: security
-          severity: warning #depending on severity consideration: critical
+          severity: critical
           no_alert_on_absence: "true"
           playbook: {{ .Values.auditLogs.prometheus.rules.playbooksUrls.falcoKafkaDataExecve }}
           {{- include "plugin.additionalRuleLabels" . | nindent 10 }}
