@@ -3,7 +3,7 @@
 
 apiVersion: v2
 name: rootstock
-version: 0.2.1
+version: 0.2.2
 description: A Helm chart for rootstock, a data-center energy/carbon telemetry collector that scrapes Redfish targets and exposes Prometheus metrics.
 type: application
 maintainers:
