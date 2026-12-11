@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: rootstock
 spec:
-  version: 0.2.1
+  version: 0.2.2
   displayName: rootstock
   description: >-
     Data-center energy/carbon telemetry collector. Scrapes Redfish targets and
@@ -14,7 +14,7 @@ spec:
   helmChart:
     name: rootstock
     repository: "oci://ghcr.io/cloudoperators/greenhouse-extensions/charts"
-    version: 0.2.0
+    version: 0.2.2
   options:
     - name: image.repository
       description: Container image repository for rootstock.
@@ -41,3 +41,7 @@ spec:
       type: bool
       required: false
       default: false
+    - name: extraManifests
+      description: Extra Kubernetes manifests to include in the Helm release. Useful for ConfigMaps that satisfy cluster admission policies.
+      required: false
+      type: list
