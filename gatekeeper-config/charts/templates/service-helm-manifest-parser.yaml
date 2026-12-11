@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-License-Identifier: Apache-2.0
+
+{{- if .Values.helmManifestParser.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-helm-manifest-parser
+  labels:
+    {{- include "gatekeeper-config.helmManifestParser.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "gatekeeper-config.helmManifestParser.labels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+{{- end }}

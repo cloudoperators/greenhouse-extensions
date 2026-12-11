@@ -339,46 +339,52 @@ spec:
               # proc.aname[N] keys contain brackets which OTTL cannot read from a parsed map;
               # extract them from the raw JSON string before ParseJSON
               - merge_maps(log.cache, ExtractGrokPatterns(log.body, "\"proc\\.aname\\[2\\]\"\\s*:\\s*\"(?P<aname2>[^\"]+)\"", true), "upsert")
-              - set(log.attributes["output_fields.proc.aname.2"], log.cache["aname2"]) where log.cache["aname2"] != nil
+              - set(log.attributes["falco.proc.aname.2"], log.cache["aname2"]) where log.cache["aname2"] != nil
               - merge_maps(log.cache, ExtractGrokPatterns(log.body, "\"proc\\.aname\\[3\\]\"\\s*:\\s*\"(?P<aname3>[^\"]+)\"", true), "upsert")
-              - set(log.attributes["output_fields.proc.aname.3"], log.cache["aname3"]) where log.cache["aname3"] != nil
+              - set(log.attributes["falco.proc.aname.3"], log.cache["aname3"]) where log.cache["aname3"] != nil
               - merge_maps(log.cache, ExtractGrokPatterns(log.body, "\"proc\\.aname\\[4\\]\"\\s*:\\s*\"(?P<aname4>[^\"]+)\"", true), "upsert")
-              - set(log.attributes["output_fields.proc.aname.4"], log.cache["aname4"]) where log.cache["aname4"] != nil
+              - set(log.attributes["falco.proc.aname.4"], log.cache["aname4"]) where log.cache["aname4"] != nil
               - merge_maps(log.cache, ParseJSON(log.body), "upsert")
               # top-level fields
-              - set(log.attributes["output"], log.cache["output"]) where log.cache["output"] != nil
-              - set(log.attributes["priority"], log.cache["priority"]) where log.cache["priority"] != nil
-              - set(log.attributes["rule"], log.cache["rule"]) where log.cache["rule"] != nil
+              - set(log.attributes["message"], log.cache["output"]) where log.cache["output"] != nil
+              - set(log.attributes["falco.rule"], log.cache["rule"]) where log.cache["rule"] != nil
               - set(log.attributes["falco.source"], log.cache["source"]) where log.cache["source"] != nil
-              - set(log.attributes["tags"], log.cache["tags"]) where log.cache["tags"] != nil
+              - set(log.attributes["falco.tags"], log.cache["tags"]) where log.cache["tags"] != nil
+              # evt.time -> LogRecord Timestamp (top-level "time" carries the same event time in RFC3339)
               - set(log.time, Time(log.cache["time"], "%Y-%m-%dT%H:%M:%S.%fZ")) where log.cache["time"] != nil
               # output_fields
-              - set(log.attributes["output_fields.container.id"], log.cache["output_fields"]["container.id"]) where log.cache["output_fields"]["container.id"] != nil
-              - set(log.attributes["output_fields.container.image.repository"], log.cache["output_fields"]["container.image.repository"]) where log.cache["output_fields"]["container.image.repository"] != nil
-              - set(log.attributes["output_fields.container.image.tag"], log.cache["output_fields"]["container.image.tag"]) where log.cache["output_fields"]["container.image.tag"] != nil
-              - set(log.attributes["output_fields.container.image.id"], log.cache["output_fields"]["container.image.id"]) where log.cache["output_fields"]["container.image.id"] != nil
-              - set(log.attributes["output_fields.container.name"], log.cache["output_fields"]["container.name"]) where log.cache["output_fields"]["container.name"] != nil
-              - set(log.attributes["output_fields.container.privileged"], log.cache["output_fields"]["container.privileged"]) where log.cache["output_fields"]["container.privileged"] != nil
-              - set(log.attributes["output_fields.evt.time"], log.cache["output_fields"]["evt.time"]) where log.cache["output_fields"]["evt.time"] != nil
-              - set(log.attributes["output_fields.fd.name"], log.cache["output_fields"]["fd.name"]) where log.cache["output_fields"]["fd.name"] != nil
-              - set(log.attributes["output_fields.k8s.ns.name"], log.cache["output_fields"]["k8s.ns.name"]) where log.cache["output_fields"]["k8s.ns.name"] != nil
-              - set(log.attributes["output_fields.k8s.pod.id"], log.cache["output_fields"]["k8s.pod.id"]) where log.cache["output_fields"]["k8s.pod.id"] != nil
-              - set(log.attributes["output_fields.k8s.pod.labels"], log.cache["output_fields"]["k8s.pod.labels"]) where log.cache["output_fields"]["k8s.pod.labels"] != nil
-              - set(log.attributes["output_fields.k8s.pod.name"], log.cache["output_fields"]["k8s.pod.name"]) where log.cache["output_fields"]["k8s.pod.name"] != nil
-              - set(log.attributes["output_fields.proc.args"], log.cache["output_fields"]["proc.args"]) where log.cache["output_fields"]["proc.args"] != nil
-              - set(log.attributes["output_fields.proc.cmdline"], log.cache["output_fields"]["proc.cmdline"]) where log.cache["output_fields"]["proc.cmdline"] != nil
-              - set(log.attributes["output_fields.proc.cwd"], log.cache["output_fields"]["proc.cwd"]) where log.cache["output_fields"]["proc.cwd"] != nil
-              - set(log.attributes["output_fields.proc.loginshellid"], log.cache["output_fields"]["proc.loginshellid"]) where log.cache["output_fields"]["proc.loginshellid"] != nil
-              - set(log.attributes["output_fields.proc.name"], log.cache["output_fields"]["proc.name"]) where log.cache["output_fields"]["proc.name"] != nil
-              - set(log.attributes["output_fields.proc.pcmdline"], log.cache["output_fields"]["proc.pcmdline"]) where log.cache["output_fields"]["proc.pcmdline"] != nil
-              - set(log.attributes["output_fields.proc.pid"], log.cache["output_fields"]["proc.pid"]) where log.cache["output_fields"]["proc.pid"] != nil
-              - set(log.attributes["output_fields.proc.pname"], log.cache["output_fields"]["proc.pname"]) where log.cache["output_fields"]["proc.pname"] != nil
-              - set(log.attributes["output_fields.proc.ppid"], log.cache["output_fields"]["proc.ppid"]) where log.cache["output_fields"]["proc.ppid"] != nil
-              - set(log.attributes["output_fields.proc.sid"], log.cache["output_fields"]["proc.sid"]) where log.cache["output_fields"]["proc.sid"] != nil
-              - set(log.attributes["output_fields.user.loginuid"], log.cache["output_fields"]["user.loginuid"]) where log.cache["output_fields"]["user.loginuid"] != nil
-              - set(log.attributes["output_fields.user.name"], log.cache["output_fields"]["user.name"]) where log.cache["output_fields"]["user.name"] != nil
-              # tpl additions (fields and severity not covered above)
+              # container.*
+              - set(log.attributes["container.id"], log.cache["output_fields"]["container.id"]) where log.cache["output_fields"]["container.id"] != nil
+              - set(log.attributes["container.image.name"], log.cache["output_fields"]["container.image.repository"]) where log.cache["output_fields"]["container.image.repository"] != nil
+              - set(log.attributes["container.image.tags"], log.cache["output_fields"]["container.image.tag"]) where log.cache["output_fields"]["container.image.tag"] != nil
+              - set(log.attributes["container.image.id"], log.cache["output_fields"]["container.image.id"]) where log.cache["output_fields"]["container.image.id"] != nil
+              - set(log.attributes["container.name"], log.cache["output_fields"]["container.name"]) where log.cache["output_fields"]["container.name"] != nil
+              - set(log.attributes["falco.container.privileged"], log.cache["output_fields"]["container.privileged"]) where log.cache["output_fields"]["container.privileged"] != nil
+              # file.*
+              - set(log.attributes["file.path"], log.cache["output_fields"]["fd.name"]) where log.cache["output_fields"]["fd.name"] != nil
+              # k8s.* monitored-resource context
+              - set(log.attributes["k8s.cluster.name"], log.cache["output_fields"]["k8s.cluster.name"]) where log.cache["output_fields"]["k8s.cluster.name"] != nil
+              - set(log.attributes["k8s.node.name"], log.cache["output_fields"]["k8s.node.name"]) where log.cache["output_fields"]["k8s.node.name"] != nil
+              - set(log.attributes["k8s.namespace.name"], log.cache["output_fields"]["k8s.ns.name"]) where log.cache["output_fields"]["k8s.ns.name"] != nil
+              - set(log.attributes["k8s.pod.uid"], log.cache["output_fields"]["k8s.pod.id"]) where log.cache["output_fields"]["k8s.pod.id"] != nil
+              - set(log.attributes["k8s.pod.name"], log.cache["output_fields"]["k8s.pod.name"]) where log.cache["output_fields"]["k8s.pod.name"] != nil
+              # process.*
+              - set(log.attributes["process.command_args"], log.cache["output_fields"]["proc.args"]) where log.cache["output_fields"]["proc.args"] != nil
+              - set(log.attributes["process.command_line"], log.cache["output_fields"]["proc.cmdline"]) where log.cache["output_fields"]["proc.cmdline"] != nil
+              - set(log.attributes["process.working_directory"], log.cache["output_fields"]["proc.cwd"]) where log.cache["output_fields"]["proc.cwd"] != nil
+              - set(log.attributes["process.executable.name"], log.cache["output_fields"]["proc.name"]) where log.cache["output_fields"]["proc.name"] != nil
               - set(log.attributes["process.executable.path"], log.cache["output_fields"]["proc.exepath"]) where log.cache["output_fields"]["proc.exepath"] != nil
+              - set(log.attributes["process.pid"], log.cache["output_fields"]["proc.pid"]) where log.cache["output_fields"]["proc.pid"] != nil
+              - set(log.attributes["process.parent_pid"], log.cache["output_fields"]["proc.ppid"]) where log.cache["output_fields"]["proc.ppid"] != nil
+              - set(log.attributes["process.session_leader.pid"], log.cache["output_fields"]["proc.sid"]) where log.cache["output_fields"]["proc.sid"] != nil
+              - set(log.attributes["process.real_user.id"], log.cache["output_fields"]["user.loginuid"]) where log.cache["output_fields"]["user.loginuid"] != nil
+              # falco.proc.* process ancestry
+              - set(log.attributes["falco.proc.loginshellid"], log.cache["output_fields"]["proc.loginshellid"]) where log.cache["output_fields"]["proc.loginshellid"] != nil
+              - set(log.attributes["falco.proc.pcmdline"], log.cache["output_fields"]["proc.pcmdline"]) where log.cache["output_fields"]["proc.pcmdline"] != nil
+              - set(log.attributes["falco.proc.pname"], log.cache["output_fields"]["proc.pname"]) where log.cache["output_fields"]["proc.pname"] != nil
+              # user.*
+              - set(log.attributes["user.name"], log.cache["output_fields"]["user.name"]) where log.cache["output_fields"]["user.name"] != nil
+              # priority -> LogRecord SeverityText/SeverityNumber (not stored as an attribute)
               - set(log.severity_text, log.cache["priority"]) where log.cache["priority"] != nil
               - set(log.severity_number, SEVERITY_NUMBER_FATAL) where log.cache["priority"] == "Emergency" or log.cache["priority"] == "Alert" or log.cache["priority"] == "Critical"
               - set(log.severity_number, SEVERITY_NUMBER_ERROR) where log.cache["priority"] == "Error"
