@@ -39,7 +39,7 @@ jobs:
           - Context: https://github.com/SAP-cloud-infrastructure/opensearch-fortlogs.git#main
             Dockerfiles: Dockerfile
             Imagename: opensearch-fortlogs
-            Imagetag: 3.8.12
+            Imagetag: 3.10.11
             Platform: linux/amd64
 
     permissions:
