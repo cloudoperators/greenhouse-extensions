@@ -155,6 +155,9 @@ spec:
           - /var/log/pods/vault_vault-tec-*/vault-tec*/*.log
           - /var/log/pods/kube-monitoring_kube-monitoring-metal-falco*/*/*.log
           - /var/log/pods/kube-monitoring_kube-monitoring-scaleout-falco*/*/*.log
+          # voight: malware scanning proxy (container voight) and its file scanning worker (container worker)
+          - /var/log/pods/voight_voight-*/voight/*.log
+          - /var/log/pods/voight_voight-files-*/worker/*.log
         # max_log_size is left at the 1 MiB default: it limits each physical line, and containerd writes long lines
         # as 16 KiB chunks plus a timestamp prefix, so 16384 cut every chunk. The container operator rebuilds the
         # full line up to its own 1 MiB max_log_size.
@@ -348,6 +351,23 @@ spec:
               - set(log.severity_number, SEVERITY_NUMBER_WARN) where log.cache["priority"] == "Warning"
               - set(log.severity_number, SEVERITY_NUMBER_INFO) where log.cache["priority"] == "Notice" or log.cache["priority"] == "Informational"
               - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.cache["priority"] == "Debug"
+
+      # voight writes one JSON audit entry per scan verdict ("audit":"OCIImageScan" or "audit":"RepoFileScan")
+      # next to its operational log lines; only the audit entries belong in the audit index.
+      filter/voight_drop:
+        error_mode: ignore
+        logs:
+          log_record:
+            - resource.attributes["k8s.namespace.name"] == "voight" and not IsMatch(log.body, "\"audit\"\\s*:\\s*\"")
+
+      transform/voight_attributes:
+        error_mode: ignore
+        log_statements:
+          - context: log
+            conditions:
+              - resource.attributes["k8s.namespace.name"] == "voight"
+            statements:
+              - set(log.attributes["sap.cc.audit.source"], "voight")
 
       transform/keystone_api:
         error_mode: ignore
@@ -889,7 +909,7 @@ spec:
 {{- if .Values.auditLogs.logsCollector.containerd.enabled }}
         logs/containerd:
           receivers: [file_log/containerd]
-          processors: [k8s_attributes,attributes/cluster,transform/keystone_api,transform/keystone_api_json,transform/keystone_attributes,transform/keystone_global_attributes,transform/vault,transform/vault_attributes,transform/vault-tec_attributes,transform/falco_attributes,transform/falco,transform/ingress,batch]
+          processors: [k8s_attributes,attributes/cluster,filter/voight_drop,transform/keystone_api,transform/keystone_api_json,transform/keystone_attributes,transform/keystone_global_attributes,transform/vault,transform/vault_attributes,transform/vault-tec_attributes,transform/falco_attributes,transform/falco,transform/voight_attributes,transform/ingress,batch]
           exporters: [routing]
 {{- end }}
 

@@ -54,3 +54,46 @@ suite plus runtime extras) through `file_log/kube_audit` →
   fixture triggers.
 
 It exits non-zero and lists the failures if any check fails.
+
+# Audit-logs voight audit entry test
+
+`test_voight_audit.py` runs the chart's `file_log/containerd` receiver and the
+`logs/containerd` processors in the real collector image on synthetic pod logs, and
+checks that only voight's audit entries leave the pipeline.
+
+voight (a malware scanning proxy for container images) writes one JSON audit entry per
+scan verdict, marked `"audit":"OCIImageScan"` (container `voight`) or
+`"audit":"RepoFileScan"` (container `worker` of `voight-files`), next to its
+operational log lines.
+
+## Run it
+
+Render the collector manifest as above, then:
+
+```sh
+python3 ci/test_voight_audit.py /tmp/otelcol.json /tmp/voight-audit-work
+```
+
+Same requirements as the kube-audit test. The synthetic logs are mounted read-only at
+`/var/log/pods`, so the chart's own include globs decide which files are read.
+`k8s_attributes`, `attributes/cluster` and `batch` are left out: the first two need a
+cluster, and the container operator already sets `k8s.namespace.name` and
+`k8s.container.name` from the log path.
+
+## What it checks
+
+15 synthetic log lines in containerd format, one audit entry split into partial
+chunks as containerd writes long lines:
+
+- **Audit entries are kept and tagged** `sap.cc.audit.source=voight`, body unchanged,
+  for both markers, including an `Error` verdict.
+- **voight operational lines are dropped**, including ones that mention "audit" in the
+  message, have a key starting with `audit`, have a non-string `audit` field, or are
+  plain text.
+- **Other containers in the `voight` namespace are not read** (meles, the files
+  `promoter`).
+- **Other sources in the shared pipeline are unchanged**: keystone lines, including one
+  mentioning voight, are kept with `sap.cc.audit.source=keystone-api`.
+- **Receiver and exporter counters** match, and **the collector logs no warning or error**.
+
+It exits non-zero and lists the failures if any check fails.
