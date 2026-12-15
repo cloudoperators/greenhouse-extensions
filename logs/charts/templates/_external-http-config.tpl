@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse c
 SPDX-License-Identifier: Apache-2.0
 */}}
 {{- define "external_http.receiver" }}
-webhookevent/external-http:
+webhook_event/external-http:
   endpoint: "0.0.0.0:{{ .Values.openTelemetry.externalCollector.externalHttpConfig.port }}"
   path: {{ .Values.openTelemetry.externalCollector.externalHttpConfig.path | quote }}
   read_timeout: 1s
@@ -232,7 +232,7 @@ kafka/external_http:
 
 {{- define "external_http.pipeline" }}
 logs/external-http:
-  receivers: [webhookevent/external-http]
+  receivers: [webhook_event/external-http]
   processors:
     - memory_limiter
     - transform/external-http
