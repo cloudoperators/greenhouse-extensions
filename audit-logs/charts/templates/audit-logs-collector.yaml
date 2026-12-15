@@ -155,7 +155,9 @@ spec:
           - /var/log/pods/vault_vault-tec-*/vault-tec*/*.log
           - /var/log/pods/kube-monitoring_kube-monitoring-metal-falco*/*/*.log
           - /var/log/pods/kube-monitoring_kube-monitoring-scaleout-falco*/*/*.log
-          # voight: malware scanning proxy (container voight) and its file scanning worker (container worker)
+          # voight: malware scanning proxy (container voight) and its file scanning worker (container worker).
+          # Only these two containers write audit entries; the other containers in the namespace (scanner,
+          # file promoter, web server) write operational logs only and are not read.
           - /var/log/pods/voight_voight-*/voight/*.log
           - /var/log/pods/voight_voight-files-*/worker/*.log
         # max_log_size is left at the 1 MiB default: it limits each physical line, and containerd writes long lines
@@ -353,21 +355,58 @@ spec:
               - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.cache["priority"] == "Debug"
 
       # voight writes one JSON audit entry per scan verdict ("audit":"OCIImageScan" or "audit":"RepoFileScan")
-      # next to its operational log lines; only the audit entries belong in the audit index.
-      filter/voight_drop:
-        error_mode: ignore
-        logs:
-          log_record:
-            - resource.attributes["k8s.namespace.name"] == "voight" and not IsMatch(log.body, "\"audit\"\\s*:\\s*\"")
-
-      transform/voight_attributes:
+      # next to its operational log lines. transform/voight parses the JSON lines into attributes and clears the
+      # body; filter/voight_drop then keeps only records whose parsed audit field is one of the two markers.
+      transform/voight:
         error_mode: ignore
         log_statements:
           - context: log
             conditions:
-              - resource.attributes["k8s.namespace.name"] == "voight"
+              - resource.attributes["k8s.namespace.name"] == "voight" and IsMatch(log.body, "^\\{.*\\}$")
             statements:
               - set(log.attributes["sap.cc.audit.source"], "voight")
+              - merge_maps(log.cache, ParseJSON(log.body), "upsert")
+              - set(log.attributes["voight.audit"], log.cache["audit"]) where log.cache["audit"] != nil
+              - set(log.attributes["message"], log.cache["msg"]) where log.cache["msg"] != nil
+              # ts -> LogRecord Timestamp, level -> SeverityText/SeverityNumber
+              - set(log.time, Time(log.cache["ts"], "%Y-%m-%dT%H:%M:%SZ")) where log.cache["ts"] != nil
+              - set(log.severity_text, log.cache["level"]) where log.cache["level"] != nil
+              - set(log.severity_number, SEVERITY_NUMBER_ERROR) where log.cache["level"] == "error"
+              - set(log.severity_number, SEVERITY_NUMBER_WARN) where log.cache["level"] == "warn"
+              - set(log.severity_number, SEVERITY_NUMBER_INFO) where log.cache["level"] == "info"
+              - set(log.severity_number, SEVERITY_NUMBER_DEBUG) where log.cache["level"] == "debug"
+              # ParseJSON reads JSON numbers as doubles; counts and sizes are set as Int
+              # both markers
+              - set(log.attributes["voight.verdict"], log.cache["verdict"]) where log.cache["verdict"] != nil
+              - set(log.attributes["voight.scanned_at"], log.cache["scannedAt"]) where log.cache["scannedAt"] != nil
+              - set(log.attributes["voight.scanner.version"], log.cache["scannerVersion"]) where log.cache["scannerVersion"] != nil
+              - set(log.attributes["voight.scanner.message"], log.cache["scannerMessage"]) where log.cache["scannerMessage"] != nil
+              # OCIImageScan
+              - set(log.attributes["voight.scan_result.uid"], log.cache["uid"]) where log.cache["uid"] != nil
+              - set(log.attributes["oci.manifest.digest"], log.cache["digest"]) where log.cache["digest"] != nil
+              - set(log.attributes["container.image.name"], log.cache["repository"]) where log.cache["repository"] != nil
+              - set(log.attributes["voight.registry.url"], log.cache["registryURL"]) where log.cache["registryURL"] != nil
+              - set(log.attributes["voight.scanner.name"], log.cache["scanner"]) where log.cache["scanner"] != nil
+              - set(log.attributes["voight.scan.id"], log.cache["scanID"]) where log.cache["scanID"] != nil
+              - set(log.attributes["voight.scan.findings"], Int(log.cache["findings"])) where log.cache["findings"] != nil
+              - set(log.attributes["voight.scan.skipped"], Int(log.cache["skipped"])) where log.cache["skipped"] != nil
+              - set(log.attributes["voight.scan.complete"], log.cache["complete"]) where log.cache["complete"] != nil
+              - set(log.attributes["voight.scan.signatures"], log.cache["signatures"]) where log.cache["signatures"] != nil
+              - set(log.attributes["voight.scan.signatures_truncated"], log.cache["signaturesTruncated"]) where log.cache["signaturesTruncated"] != nil
+              - set(log.attributes["voight.scan.failed_attempts"], Int(log.cache["failedAttempts"])) where log.cache["failedAttempts"] != nil
+              # RepoFileScan
+              - set(log.attributes["voight.file.paths"], log.cache["paths"]) where log.cache["paths"] != nil
+              - set(log.attributes["voight.file.sha256"], log.cache["sha256"]) where log.cache["sha256"] != nil
+              - set(log.attributes["file.size"], Int(log.cache["size"])) where log.cache["size"] != nil
+              - set(log.attributes["voight.reused_result"], log.cache["reusedResult"]) where log.cache["reusedResult"] != nil
+              # every field of an audit entry is in the attributes now
+              - set(log.body, nil) where log.attributes["voight.audit"] != nil
+
+      filter/voight_drop:
+        error_mode: ignore
+        logs:
+          log_record:
+            - resource.attributes["k8s.namespace.name"] == "voight" and not IsMatch(log.attributes["voight.audit"], "^(OCIImageScan|RepoFileScan)$")
 
       transform/keystone_api:
         error_mode: ignore
@@ -909,7 +948,7 @@ spec:
 {{- if .Values.auditLogs.logsCollector.containerd.enabled }}
         logs/containerd:
           receivers: [file_log/containerd]
-          processors: [k8s_attributes,attributes/cluster,filter/voight_drop,transform/keystone_api,transform/keystone_api_json,transform/keystone_attributes,transform/keystone_global_attributes,transform/vault,transform/vault_attributes,transform/vault-tec_attributes,transform/falco_attributes,transform/falco,transform/voight_attributes,transform/ingress,batch]
+          processors: [k8s_attributes,attributes/cluster,transform/voight,filter/voight_drop,transform/keystone_api,transform/keystone_api_json,transform/keystone_attributes,transform/keystone_global_attributes,transform/vault,transform/vault_attributes,transform/vault-tec_attributes,transform/falco_attributes,transform/falco,transform/ingress,batch]
           exporters: [routing]
 {{- end }}
 
