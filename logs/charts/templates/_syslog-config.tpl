@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 */}}
 
 {{- define "syslog_http.receiver" }}
-webhookevent/syslog-http:
+webhook_event/syslog-http:
   endpoint: "0.0.0.0:{{ .Values.openTelemetry.externalCollector.syslogHttpConfig.port }}"
   path: {{ .Values.openTelemetry.externalCollector.syslogHttpConfig.path | quote }}
   read_timeout: 2s
@@ -831,7 +831,7 @@ tcp_log/syslog_tls:
 {{- define "syslog.pipeline" }}
 {{- if .Values.openTelemetry.externalCollector.syslogHttpConfig.enabled }}
 logs/syslog_http:
-  receivers: [webhookevent/syslog-http]
+  receivers: [webhook_event/syslog-http]
   processors:
     - memory_limiter
     - transform/syslog_http_ingest
