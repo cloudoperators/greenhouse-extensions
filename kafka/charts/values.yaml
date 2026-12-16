@@ -114,13 +114,13 @@ entityOperator:
     # -- Enable Topic Operator
     enabled: true
     # -- Topic Operator resource configuration
-    # @default -- requests: 128Mi memory, 100m CPU; limits: 256Mi memory, 200m CPU
+    # @default -- requests: 256Mi memory, 100m CPU; limits: 512Mi memory, 200m CPU
     resources:
       requests:
-        memory: "128Mi"
+        memory: "256Mi"
         cpu: "100m"
       limits:
-        memory: "256Mi"
+        memory: "512Mi"
         cpu: "200m"
 
   # User Operator configuration
@@ -128,13 +128,13 @@ entityOperator:
     # -- Enable User Operator
     enabled: false
     # -- User Operator resource configuration
-    # @default -- requests: 128Mi memory, 100m CPU; limits: 256Mi memory, 200m CPU
+    # @default -- requests: 256Mi memory, 100m CPU; limits: 512Mi memory, 200m CPU
     resources:
       requests:
-        memory: "128Mi"
+        memory: "256Mi"
         cpu: "100m"
       limits:
-        memory: "256Mi"
+        memory: "512Mi"
         cpu: "200m"
 
 # Kafka Exporter configuration

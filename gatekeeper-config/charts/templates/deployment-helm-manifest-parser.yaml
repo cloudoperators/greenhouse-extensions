@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-License-Identifier: Apache-2.0
+
+{{- if .Values.helmManifestParser.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-helm-manifest-parser
+  labels:
+    {{- include "gatekeeper-config.helmManifestParser.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.helmManifestParser.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 2
+  selector:
+    matchLabels:
+      {{- include "gatekeeper-config.helmManifestParser.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "gatekeeper-config.helmManifestParser.labels" . | nindent 8 }}
+      annotations:
+        kubectl.kubernetes.io/default-container: helm-manifest-parser
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: helm-manifest-parser
+          image: {{ printf "%s:%s" .Values.helmManifestParser.image.repository (required "helmManifestParser.image.tag is required when helmManifestParser.enabled=true" .Values.helmManifestParser.image.tag) | quote }}
+          imagePullPolicy: {{ .Values.helmManifestParser.image.pullPolicy }}
+          command: ["helm-manifest-parser"]
+          args: [":8080"]
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            timeoutSeconds: 10
+            periodSeconds: 60
+            initialDelaySeconds: 60
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            timeoutSeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.helmManifestParser.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{- end }}

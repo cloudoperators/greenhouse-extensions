@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: k8s-gateway-api
 spec:
-  version: 1.6.1
+  version: 1.7.0
   displayName: Kubernetes Gateway API
   description: Installs the Kubernetes Gateway API CRDs (standard channel).
   docMarkDownUrl: https://raw.githubusercontent.com/cloudoperators/greenhouse-extensions/main/k8s-gateway-api/README.md
@@ -14,4 +14,4 @@ spec:
   helmChart:
     name: k8s-gateway-api
     repository: oci://ghcr.io/cloudoperators/greenhouse-extensions/charts
-    version: 1.6.1
+    version: 1.7.0

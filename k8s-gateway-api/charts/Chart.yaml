@@ -9,7 +9,7 @@ keywords:
   - kubernetes
   - gateway-api
   - networking
-version: 1.6.1
-appVersion: 1.6.1
+version: 1.7.0
+appVersion: 1.7.0
 maintainers:
   - name: abhijith-darshan

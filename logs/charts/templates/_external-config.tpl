@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2024 SAP SE or an SAP affiliate company and Greenhouse c
 SPDX-License-Identifier: Apache-2.0
 */}}
 {{- define "external.receiver" }}
-webhookevent/external-alerts:
+webhook_event/external-alerts:
   endpoint: "0.0.0.0:{{.Values.openTelemetry.externalCollector.externalConfig.alertmanager_port}}"
 
 tcp_log/external-deployments:
@@ -97,7 +97,7 @@ logs/failover_b_external_{{ toString . }}:
 {{- end }}
 {{- end }}
 logs/external-alerts:
-  receivers: [webhookevent/external-alerts]
+  receivers: [webhook_event/external-alerts]
   processors: [transform/external-alerts, attributes/cluster, batch]
 {{- if .Values.openTelemetry.kafka.enabled }}
   exporters: [kafka]
