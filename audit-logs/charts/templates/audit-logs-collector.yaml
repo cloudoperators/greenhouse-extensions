@@ -155,10 +155,12 @@ spec:
           - /var/log/pods/vault_vault-tec-*/vault-tec*/*.log
           - /var/log/pods/kube-monitoring_kube-monitoring-metal-falco*/*/*.log
           - /var/log/pods/kube-monitoring_kube-monitoring-scaleout-falco*/*/*.log
-          # voight: malware scanning proxy (container voight) and its file scanning worker (container worker).
-          # Only these two containers write audit entries; the other containers in the namespace (scanner,
-          # file promoter, web server) write operational logs only and are not read.
+          # voight: audit entries come from the malware scanning proxy (container voight) until the operator split
+          # is deployed, from the voight-operator (container operator) after it, and from the file scanning worker
+          # (container worker). The proxy glob goes once the operator is deployed everywhere. The other containers
+          # in the namespace (scanner, file promoter, web server) write operational logs only and are not read.
           - /var/log/pods/voight_voight-*/voight/*.log
+          - /var/log/pods/voight_voight-operator-*/operator/*.log
           - /var/log/pods/voight_voight-files-*/worker/*.log
         # max_log_size is left at the 1 MiB default: it limits each physical line, and containerd writes long lines
         # as 16 KiB chunks plus a timestamp prefix, so 16384 cut every chunk. The container operator rebuilds the
@@ -369,7 +371,7 @@ spec:
               - set(log.attributes["voight.audit"], log.cache["audit"]) where log.cache["audit"] != nil
               - set(log.attributes["message"], log.cache["msg"]) where log.cache["msg"] != nil
               # ts -> LogRecord Timestamp, level -> SeverityText/SeverityNumber
-              - set(log.time, Time(log.cache["ts"], "%Y-%m-%dT%H:%M:%SZ")) where log.cache["ts"] != nil
+              - set(log.time, Time(log.cache["ts"], "%Y-%m-%dT%H:%M:%S%z")) where log.cache["ts"] != nil
               - set(log.severity_text, log.cache["level"]) where log.cache["level"] != nil
               - set(log.severity_number, SEVERITY_NUMBER_ERROR) where log.cache["level"] == "error"
               - set(log.severity_number, SEVERITY_NUMBER_WARN) where log.cache["level"] == "warn"
@@ -378,7 +380,7 @@ spec:
               # ParseJSON reads JSON numbers as doubles; counts and sizes are set as Int
               # both markers
               - set(log.attributes["voight.verdict"], log.cache["verdict"]) where log.cache["verdict"] != nil
-              - set(log.attributes["voight.scanned_at"], log.cache["scannedAt"]) where log.cache["scannedAt"] != nil
+              - set(log.attributes["voight.scanned_at"], log.cache["scannedAt"]) where log.cache["scannedAt"] != nil and log.cache["scannedAt"] != ""
               - set(log.attributes["voight.scanner.version"], log.cache["scannerVersion"]) where log.cache["scannerVersion"] != nil
               - set(log.attributes["voight.scanner.message"], log.cache["scannerMessage"]) where log.cache["scannerMessage"] != nil
               # OCIImageScan
