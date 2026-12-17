@@ -15,6 +15,7 @@ journald:
 {{ end }}
 
 {{- define "journald.transform" }}
+# also see transform/journal of audit-logs/charts/templates/audit-logs-collector.yaml
 transform/journal:
   error_mode: ignore
   flatten:
