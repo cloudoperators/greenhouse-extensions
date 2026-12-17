@@ -1,3 +1,7 @@
+IMG_LICENSE_EYE ?= ghcr.io/apache/skywalking-eyes/license-eye
+
+CONTAINER_TOOL ?= docker
+
 # Detect OS (Linux/macOS)
 OS := $(shell uname -s | tr '[:upper:]' '[:lower:]')
 
@@ -106,21 +110,6 @@ $(HELM): $(LOCALBIN)
 		&& rm -rf $(LOCALBIN)/$(OS)-$(ARCH); \
 	fi;
 
-## Download `license-eye` locally if necessary
-.PHONY: license-eye-install
-license-eye-install: $(LICENSE-EYE)
-$(LICENSE-EYE): $(LOCALBIN)
-	@if ! test -x $(LOCALBIN)/license-eye; then \
-		if ! command -v go >/dev/null 2>&1; then \
-			echo "Error: 'license-eye-install' requires 'go' to be installed and available in PATH."; \
-			echo "Please install Go or update this target to download a prebuilt license-eye binary."; \
-			exit 1; \
-		fi; \
-		echo "Installing license-eye $(LICENSE_EYE_VERSION)..."; \
-		GOBIN=$(LOCALBIN) go install $(LICENSE_EYE_REPO); \
-	fi;
-
-
 .PHONY: generate-documentation
 generate-documentation:
 	hack/generate-catalog-markdown
@@ -159,12 +148,10 @@ pint: pint-install helm-install yq
 		exit 1; \
 	fi;
 
-.PHONY: license-check
-license-check: license-eye-install ## Check license headers
-	@echo "Checking license headers..."
-	@$(LICENSE-EYE) -c .github/licenserc.yaml header check
+.PHONY: license
+license:
+	$(CONTAINER_TOOL) run --rm -v $(shell pwd):/github/workspace $(IMG_LICENSE_EYE) -c .github/licenserc.yaml header fix
 
-.PHONY: license-fix
-license-fix: license-eye-install ## Fix/generate license headers based on .licenserc.yaml
-	@echo "Fixing license headers..."
-	@$(LICENSE-EYE) -c .github/licenserc.yaml header fix
+.PHONY: license-check
+license-check:
+	$(CONTAINER_TOOL) run --rm -v $(shell pwd):/github/workspace $(IMG_LICENSE_EYE) -c .github/licenserc.yaml header check

@@ -145,3 +145,7 @@ affinity: {}
 # Declared here so chart rendering does not fail when it is absent.
 global:
   greenhouse: {}
+
+# -- Extra Kubernetes manifests to deploy alongside the chart.
+# Each entry can be a raw YAML string or a map object.
+extraManifests: []
