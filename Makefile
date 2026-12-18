@@ -18,10 +18,10 @@ endif
 
 ## tools versions
 KUSTOMIZE_VERSION ?= 5.8.1
-YQ_VERSION ?= v4.53.2
-HELM_DOCS_VERSION ?= 1.14.2
-PINT_VERSION ?= 0.84.0
-HELM_VERSION ?= 3.21.0
+YQ_VERSION ?= v4.55.1
+HELM_DOCS_VERSION ?= 1.16.1
+PINT_VERSION ?= 0.91.0
+HELM_VERSION ?= 3.22.2
 LICENSE_EYE_VERSION ?= 0.8.0
 
 ## Location to install dependencies to
