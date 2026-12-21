@@ -257,6 +257,11 @@ cluster:
       # -- Default image pull policy
       imagePullPolicy: IfNotPresent
 
+      vendor: Opensearch
+
+      # -- Opensearch version
+      version: 3.10.1
+
       # -- Default image pull secret
       # imagePullSecrets: []
 
@@ -279,7 +284,7 @@ cluster:
         monitoringUserSecret: ""
 
         # -- Custom URL for the monitoring plugin
-        pluginUrl: "https://github.com/opensearch-project/opensearch-prometheus-exporter/releases/download/3.8.0.0/prometheus-exporter-3.8.0.0.zip"
+        pluginUrl: "https://github.com/opensearch-project/opensearch-prometheus-exporter/releases/download/3.10.1.0/prometheus-exporter-3.10.1.0.zip"
 
         # -- How often to scrape metrics
         scrapeInterval: 30s
@@ -317,11 +322,6 @@ cluster:
   #          bucket: opensearch-s3-snapshot
   #          region: us-east-1
   #          base_path: os-snapshot
-
-      vendor: Opensearch
-
-      # -- Opensearch version
-      version: 3.8.0
 
     # OpenSearchCluster boostrap pod configuration
     bootstrap:
@@ -456,7 +456,7 @@ cluster:
       tolerations: []
 
       # -- dashboards version
-      version: 3.8.0
+      version: 3.10.0
 
     # initHelper configuration
     initHelper:
