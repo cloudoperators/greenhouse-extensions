@@ -43,10 +43,10 @@ spec:
           args:
             - run
             - {{ printf "--config=%s/.rootstock.yaml" .Values.rootstock.config.folder | quote }}
-          {{- if .Values.snmpExporter.enabled }}
+          {{- if .Values.rootstock.snmp.enabled }}
           env:
             - name: SNMP_EXPORTER_URL
-              value: {{ printf "http://%s-snmp-exporter:%d" (include "rootstock.fullname" .) (.Values.snmpExporter.service.port | int) | quote }}
+              value: {{ .Values.rootstock.snmp.exporterURL | default (printf "http://%s-snmp-exporter:%d" (include "rootstock.fullname" .) (.Values.snmp.exporter.service.port | int)) | quote }}
           {{- end }}
           ports:
             - name: http

@@ -17,14 +17,14 @@ Using the pre-existing Secret: {{ .Values.rootstock.redfish.existingSecret }}
 Using a chart-managed Secret rendered from redfish.access.
 For an externally-managed Secret, set rootstock.redfish.existingSecret instead.
 {{- end }}
-{{- if .Values.snmpExporter.enabled }}
+{{- if .Values.rootstock.snmp.enabled }}
 
 The SNMP exporter 'auths' section is mounted from a Secret:
-{{- if .Values.snmpExporter.existingSecret }}
-Using the pre-existing Secret: {{ .Values.snmpExporter.existingSecret }}
+{{- if .Values.rootstock.snmp.existingSecret }}
+Using the pre-existing Secret: {{ .Values.rootstock.snmp.existingSecret }}
 {{- else }}
-Using the chart-managed Secret {{ include "rootstock.fullname" . }}-snmp-auth rendered from snmpExporter.auths.
-For an externally-managed Secret, set snmpExporter.existingSecret instead.
+Using the chart-managed Secret {{ include "rootstock.fullname" . }}-snmp-auth rendered from snmp.auths.
+For an externally-managed Secret, set rootstock.snmp.existingSecret instead.
 {{- end }}
 {{- end }}
 

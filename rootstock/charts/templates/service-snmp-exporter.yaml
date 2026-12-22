@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse c
 SPDX-License-Identifier: Apache-2.0
 */}}
 
-{{- if .Values.snmpExporter.enabled }}
+{{- if .Values.rootstock.snmp.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -12,14 +12,14 @@ metadata:
   labels:
     {{- include "rootstock.labels" . | nindent 4 }}
     app.kubernetes.io/component: snmp-exporter
-  {{- with .Values.snmpExporter.service.annotations }}
+  {{- with .Values.snmp.exporter.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  type: {{ .Values.snmpExporter.service.type | default "ClusterIP" }}
+  type: {{ .Values.snmp.exporter.service.type | default "ClusterIP" }}
   ports:
-    - port: {{ .Values.snmpExporter.service.port }}
+    - port: {{ .Values.snmp.exporter.service.port }}
       targetPort: snmp-metrics
       protocol: TCP
       name: snmp-metrics

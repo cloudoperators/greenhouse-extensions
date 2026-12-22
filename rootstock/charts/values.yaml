@@ -149,6 +149,11 @@ snmp:
         cpu: 200m
         memory: 128Mi
 
+    # Pod-level resources (requires the PodLevelResources feature gate,
+    # Kubernetes 1.32+). Rendered as spec.resources when set. Leave empty to
+    # omit the block.
+    podResources: {}
+
     # Security context for the container
     securityContext:
       allowPrivilegeEscalation: false
