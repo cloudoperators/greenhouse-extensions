@@ -1,9 +1,9 @@
-# SPDX-FileCopyrightText: 2024 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
 # SPDX-License-Identifier: Apache-2.0
 
 apiVersion: v2
 name: rootstock
-version: 0.2.2
+version: 0.2.3
 description: A Helm chart for rootstock, a data-center energy/carbon telemetry collector that scrapes Redfish targets and exposes Prometheus metrics.
 type: application
 maintainers:

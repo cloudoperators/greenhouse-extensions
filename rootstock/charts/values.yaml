@@ -1,23 +1,13 @@
-# SPDX-FileCopyrightText: 2024 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
 # SPDX-License-Identifier: Apache-2.0
-
-# Default values for the rootstock chart.
-
-# Override the namespace this chart deploys into. When empty the Helm release
-# namespace is used (the default --namespace / -n flag passed to helm install).
 namespace: ""
 
-# Override the release name used to derive resource names and labels. When empty
-# the Helm release name (.Release.Name) is used.
 releaseName: ""
-
-# Number of rootstock replicas. rootstock is a stateless multi-target probe
-# exporter, so it can be scaled horizontally if needed.
 replicaCount: 1
 image:
   # Container image repository for rootstock.
   repository: ghcr.io/cloudoperators/rootstock
-  # Image tag. Defaults to the chart version when left empty.
+  # Image tag. Defaults to the chart appVersion when left empty.
   tag: ""
   # Image digest. Takes precedence over tag when set (e.g. sha256:...).
   digest: ""
@@ -50,14 +40,138 @@ rootstock:
   config:
     folder: /config
   port: 9220
-  # Timeout for scraping upstream Redfish APIs. Maps to --scrape-timeout.
   scrape:
     timeout: 30s
+  snmp:
+    # Enable/disable the SNMP exporter deployment (configured under
+    # snmp.exporter). When enabled, rootstock is pointed at it via the
+    # SNMP_EXPORTER_URL env var.
+    enabled: true
+    # URL of the SNMP exporter for proxying SNMP probe requests.
+    # Auto-set via SNMP_EXPORTER_URL env var when rootstock.snmp.enabled is true.
+    # Override here only when using an externally-deployed SNMP exporter.
+    exporterURL: ""
+    # The SNMP 'auths' section (credentials) is ALWAYS consumed from a mounted
+    # Secret file (key: auths.yaml). Mirroring the Redfish credentials, there
+    # are two mutually exclusive ways to supply it:
+    #
+    # 1. existingSecret: reference a pre-created, externally-managed Kubernetes
+    #    Secret (e.g. created by hack/greenhouse/plugin_control.sh from
+    #    .snmp.auths in its --values file). The secret content must
+    #    have the format
+    #
+    #     auths.yaml: |
+    #       auths:
+    #         public_v2:
+    #           community: public
+    #           version: 2
+    #
+    # 2. snmp.auths: provide the 'auths' map inline and let the chart
+    #    render the "<release>-snmp-auth" Secret. Used for self-contained /
+    #    local deployments.
+    #
+    # When existingSecret is set, snmp.auths is ignored.
+    existingSecret: ""
 
 redfish:
   access:
     pdu1: {username: redfish, password: changeThis}
+  
+  # Timeout for scraping upstream Redfish APIs. Maps to --scrape-timeout.
+  scrape:
+    timeout: 30s
 
+# SNMP configuration.
+snmp:
+
+  # Inline SNMP 'auths' map (credentials). The chart renders it into the
+  # "<release>-snmp-auth" Secret unless rootstock.snmp.existingSecret is set,
+  # in which case it is ignored. See rootstock.snmp.existingSecret.
+  auths: {public_v2: {community: changeThis, version: 2}}
+
+  # SNMP exporter module definitions (the 'modules' section of the snmp_exporter
+  # config). Rendered into the snmp-config ConfigMap as modules.yaml. These are
+  # non-sensitive OID/metric definitions. The credential-bearing 'auths' section
+  # lives in a separate Secret (see rootstock.snmp.existingSecret / snmp.auths);
+  # the exporter is passed both files via repeated --config.file flags and
+  # merges them.
+  # See: https://github.com/prometheus/snmp_exporter/tree/main/generator
+  config:
+    modules:
+      if_mib:
+        walk:
+          - 1.3.6.1.2.1.2
+          - 1.3.6.1.2.1.31.1.1
+        metrics:
+          - name: sysUpTime
+            oid: 1.3.6.1.2.1.1.3
+            type: gauge
+            help: The time since the network management portion of the system was last re-initialized.
+          - name: ifNumber
+            oid: 1.3.6.1.2.1.2.1
+            type: gauge
+            help: The number of network interfaces present on this system.
+
+  # SNMP translation layer (metric/label removals and renames), rendered as
+  # filters_snmp.yaml. See README.md.
+  filters: {}
+
+  # SNMP Exporter configuration (separate deployment for monitoring network
+  # devices via SNMP). Only deployed when rootstock.snmp.enabled is true.
+  exporter:
+    # Number of replicas for the SNMP exporter deployment
+    replicaCount: 1
+
+    # Pod annotations for the SNMP exporter
+    podAnnotations: {}
+
+    # Pod labels for the SNMP exporter
+    podLabels: {}
+
+    # Service configuration
+    service:
+      port: 9116
+      type: ClusterIP
+      annotations: {}
+
+    # Image configuration
+    image:
+      repository: quay.io/prometheus/snmp-exporter
+      tag: v0.31.0
+      pullPolicy: IfNotPresent
+
+    # Resources for the container
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+
+    # Pod-level resources (requires the PodLevelResources feature gate,
+    # Kubernetes 1.32+). Rendered as spec.resources when set. Leave empty to
+    # omit the block.
+    podResources: {}
+
+    # Security context for the container
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      runAsUser: 65534
+      capabilities:
+        drop:
+          - ALL
+
+    # Node selector for the SNMP exporter deployment
+    nodeSelector: {}
+
+    # Affinity rules for the SNMP exporter deployment
+    affinity: {}
+
+    # Tolerations for the SNMP exporter deployment
+    tolerations: []
 
 # Image used by the Helm test hook (templates/tests/test-connection.yaml) that
 # curls the /healthz and /ready endpoints. Parameterized so environments that

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024 SAP SE or an SAP affiliate company and Greenhouse contributors
+# SPDX-FileCopyrightText: 2026 SAP SE or an SAP affiliate company and Greenhouse contributors
 # SPDX-License-Identifier: Apache-2.0
 
 apiVersion: greenhouse.sap/v1alpha1
@@ -6,7 +6,7 @@ kind: PluginDefinition
 metadata:
   name: rootstock
 spec:
-  version: 0.2.2
+  version: 0.2.3
   displayName: rootstock
   description: >-
     Data-center energy/carbon telemetry collector. Scrapes Redfish targets and
@@ -14,7 +14,7 @@ spec:
   helmChart:
     name: rootstock
     repository: "oci://ghcr.io/cloudoperators/greenhouse-extensions/charts"
-    version: 0.2.2
+    version: 0.2.3
   options:
     - name: image.repository
       description: Container image repository for rootstock.
@@ -41,6 +41,20 @@ spec:
       type: bool
       required: false
       default: false
+    - name: snmpExporter.enabled
+      displayName: Enable SNMP Exporter deployment
+      description: >-
+        Deploy SNMP exporter as a separate deployment for monitoring network
+        devices via SNMP. Exposes port 9116 with /snmp endpoint via its own Service.
+      type: bool
+      required: false
+      default: false
+    - name: snmpExporter.replicaCount
+      displayName: SNMP Exporter replica count
+      description: Number of replicas for the SNMP exporter deployment.
+      type: int
+      required: false
+      default: 1
     - name: extraManifests
       description: Extra Kubernetes manifests to include in the Helm release. Useful for ConfigMaps that satisfy cluster admission policies.
       required: false
