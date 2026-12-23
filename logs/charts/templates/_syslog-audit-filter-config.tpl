@@ -148,6 +148,9 @@ transform/syslog_drop_legacy_fields:
         - 'delete_key(log.attributes, "net.transport") where log.attributes["network.transport"] != nil'
 
         # Syslog fields
+        # Drop flat `severity` (integer 0-7 from syslog_parser) — collides with attributes.severity
+        # object mapping in OpenSearch. Canonical values are in severity.number / severity.text.
+        - 'delete_key(log.attributes, "severity") where log.attributes["severity"] != nil'
         - 'delete_key(log.attributes, "facility") where log.attributes["syslog.facility.code"] != nil'
         - 'delete_key(log.attributes, "facility_text") where log.attributes["syslog.facility.name"] != nil'
         # Drop raw syslog_timestamp once time_unix_nano is set (parsed or observed fallback).
