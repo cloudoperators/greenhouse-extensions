@@ -291,6 +291,7 @@ transform/octobus_to_fortlogs_normalization:
         - 'set(log.severity_number, log.attributes["severity.number"]) where log.attributes["severity.number"] != nil'
 
         # ===== DEVICE / HOST IDENTIFICATION =====
+        # set device host "dvchost" into log.attributes (and not the default resource.attributes) as it might have a different value
         - 'set(log.attributes["host.name"], log.attributes["dvchost"]) where log.attributes["dvchost"] != nil'
         - 'set(log.attributes["hw.id"], log.attributes["deviceExternalId"]) where log.attributes["deviceExternalId"] != nil'
         - 'set(log.attributes["hw.vendor"], log.attributes["vendor"]) where log.attributes["vendor"] != nil'
@@ -361,6 +362,7 @@ transform/octobus_to_fortlogs_normalization:
         # mapper_parsing_exception -> dead-letter. Remap values where useful, then drop the flat key.
         # host.name is text and must end up a string. An object gives its non-empty name,
         # else its non-empty hostname; a number becomes a string; anything else is dropped.
+        # DO THESE SHOULD BE SET to log.attributes or to resource.attributes ???
         - 'set(log.attributes["host.name"], log.attributes["host.name"]["name"]) where IsMap(log.attributes["host.name"]) and IsString(log.attributes["host.name"]["name"]) and log.attributes["host.name"]["name"] != ""'
         - 'set(log.attributes["host.name"], log.attributes["host.name"]["hostname"]) where IsMap(log.attributes["host.name"]) and IsString(log.attributes["host.name"]["hostname"]) and log.attributes["host.name"]["hostname"] != ""'
         - 'set(log.attributes["host.name"], String(log.attributes["host.name"])) where IsInt(log.attributes["host.name"]) or IsDouble(log.attributes["host.name"])'
@@ -402,6 +404,7 @@ transform/cef_parsing:
         # Hardware
         - 'set(log.attributes["hw.model"], ExtractPatterns(log.attributes["message"], "(?:^| )product=(?P<v>[^ ]+)")["v"]) where IsMatch(log.attributes["message"], "(?:^| )product=")'
         # Host Attributes
+        # DO THESE SHOULD BE SET to log.attributes or to resource.attributes ??? (also see "dvchost")
         - 'set(log.attributes["host.name"], ExtractPatterns(log.attributes["message"], "(?:^| )dvc=(?P<v>[^ ]+)")["v"]) where IsMatch(log.attributes["message"], "(?:^| )dvc=")'
         # Network
         - 'set(log.attributes["network.interface.name"], ExtractPatterns(log.attributes["message"], "(?:^| )ifname=(?P<v>[^ ]+)")["v"]) where IsMatch(log.attributes["message"], "(?:^| )ifname=")'
